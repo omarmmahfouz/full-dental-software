@@ -36,6 +36,8 @@ Read this first, then `README.md` (what the system does, role by role) and the c
 - Open a pull request only if asked.
 - End commit messages with the attribution lines the session gives you. Never put model names in commits or code.
 - Never commit patient data: `data/`, `.env` and `*.sqlite3` are ignored.
+- Sharing the project with a helper, or putting the system online (a VPN or HTTPS, `ALLOWED_NETWORKS`, the trap of a
+  second proxy in front of our nginx, the published sample password): read `docs/sharing-and-online.md` first.
 
 ## Language
 - Each person has their own language:

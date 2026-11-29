@@ -1117,6 +1117,9 @@ See **[docs/deployment.md](docs/deployment.md)** for these topics:
 - Many photos and many users: measured speeds, previews, logs, X-rays and CBCT
 - The first setup: users, roles, rooms and lists
 
+To share the project with someone who helps, or to put the system online for a trial (a VPN or HTTPS, the settings
+to change, backups on a rented server), see **[docs/sharing-and-online.md](docs/sharing-and-online.md)**.
+
 ## Daily use guide for the secretaries (Arabic)
 
 **[docs/secretary-guide-ar.md](docs/secretary-guide-ar.md)**
