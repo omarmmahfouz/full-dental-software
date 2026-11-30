@@ -15,8 +15,10 @@ const now = () => Date.now() / 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 class Segment {
-  constructor(dir) {
+  // readCap: the longest a caption waits to be read (s); the long, detailed captions of finders.js need more.
+  constructor(dir, { readCap = 5.8 } = {}) {
     this.dir = dir;
+    this.readCap = readCap;
     this.events = [];
     this.frames = [];
   }
@@ -68,7 +70,7 @@ class Segment {
     await this.read();
     this.mark('caption', { en, ar });
     this.capAt = now();
-    this.capMin = Math.min(5.8, Math.max(4.2, 1.6 + en.length * 0.045));
+    this.capMin = Math.min(this.readCap, Math.max(4.2, 1.6 + en.length * 0.045));
   }
 
   async read() {
@@ -180,6 +182,24 @@ class Segment {
     await locator.first().selectOption(v);
     await locator.first().dispatchEvent('change');
     await sleep(350);
+  }
+
+  // A list that shows several lines (a multiple choice): the finger taps each option chosen.
+  async pick(select, values) {
+    const el = select.first();
+    await this.bring(el);
+    for (const value of values) {
+      const option = el.locator(`option[value="${value}"]`);
+      await option.evaluate(o => o.scrollIntoView({ block: 'nearest' }));
+      let box = await option.boundingBox();
+      if (!box || !box.height) box = await el.boundingBox();
+      const x = box.x + Math.min(box.width / 2, 120), y = box.y + box.height / 2;
+      this.mark('finger', { x, y });
+      await sleep(380);
+      this.mark('tap', { x, y });
+      await option.evaluate(o => { o.selected = true; o.parentElement.dispatchEvent(new Event('change', { bubbles: true })); });
+      await sleep(450);
+    }
   }
 
   async stop() {

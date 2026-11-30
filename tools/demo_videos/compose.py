@@ -6,6 +6,7 @@ REC_DIR holds what scenes.js recorded (one folder per chapter, one per segment, 
 events.json). The screen sits in a tablet frame on the right; the captions (English, then Arabic), the
 chapter and the progress are on the left; each tap shows a finger dot and a ripple, with a soft click.
 Writes OUT_DIR/full.mp4 (title, every chapter, end) and OUT_DIR/<chapter>.mp4 for each chapter.
+STORY=demo (scenes.js, the default) or STORY=finders (finders.js) picks the chapter names and the title cards.
 """
 import bisect
 import json
@@ -37,16 +38,44 @@ SOFT = (214, 232, 178)
 WHITE = (255, 255, 255)
 MUTED = (160, 176, 150)
 
-CHAPTERS = [
-    ("1-login", "Log in by touch", "الدخول باللمس"),
-    ("2-booking", "The first call and the booking", "أول مكالمة والحجز"),
-    ("3-reception", "The reception board", "شاشة الاستقبال"),
-    ("4-exam", "The dentist: examination, chart and plan", "الطبيب: الكشف والشارت والخطة"),
-    ("5-surgery", "Implant surgery, prescription, instructions", "العملية والروشتة والتعليمات"),
-    ("6-checkout", "The bill, the checkout, the payment", "الفاتورة والخروج والدفع"),
-    ("7-academy", "The academy: grades, candidates, installments", "الأكاديمية: التقييم والدارسين والأقساط"),
-    ("8-owner", "The owner", "المدير"),
-]
+STORIES = {
+    "demo": {
+        "chapters": [
+            ("1-login", "Log in by touch", "الدخول باللمس"),
+            ("2-booking", "The first call and the booking", "أول مكالمة والحجز"),
+            ("3-reception", "The reception board", "شاشة الاستقبال"),
+            ("4-exam", "The dentist: examination, chart and plan", "الطبيب: الكشف والشارت والخطة"),
+            ("5-surgery", "Implant surgery, prescription, instructions", "العملية والروشتة والتعليمات"),
+            ("6-checkout", "The bill, the checkout, the payment", "الفاتورة والخروج والدفع"),
+            ("7-academy", "The academy: grades, candidates, installments", "الأكاديمية: التقييم والدارسين والأقساط"),
+            ("8-owner", "The owner", "المدير"),
+        ],
+        "subtitle": "The dental system on a tablet",
+        "title": ("The dental system on a tablet: a demo case, from the first call to the implant",
+                  "النظام على التابلت: حالة تجريبية من أول مكالمة لحد الزرعة"),
+        "end": ("Reception · Dentists · Surgery · Academy · Owner — all by touch",
+                "الاستقبال · الأطباء · العمليات · الأكاديمية · المدير — كله باللمس"),
+    },
+    "finders": {
+        "chapters": [
+            ("1-tabs", "The five finders", "صفحات البحث الخمسة"),
+            ("2-quick", "Implant cases: ready searches", "حالات الزرع: بحث جاهز"),
+            ("3-filters", "Every filter, part by part", "كل الفلاتر، جزء جزء"),
+            ("4-stats", "Statistics and grouping", "الإحصائيات والتجميع"),
+            ("5-send", "Save, Excel, send to the reception", "الحفظ، إكسل، والإرسال للاستقبال"),
+            ("6-plans", "The treatment plan finders", "بحث خطط العلاج"),
+            ("7-restorative", "Restorative cases and statistics", "حالات التركيبات وإحصائياتها"),
+            ("8-complications", "Implant complications", "مضاعفات الزرع"),
+        ],
+        "subtitle": "Finders and filters",
+        "title": ("Finders and filters: every case, every number, in a few taps",
+                  "البحث والفلاتر: كل حالة وكل رقم في كام ضغطة"),
+        "end": ("Plans · Implant cases · Restorative cases · Complications · Excel · Calls",
+                "الخطط · حالات الزرع · التركيبات · المضاعفات · إكسل · المكالمات"),
+    },
+}
+STORY = STORIES[os.environ.get("STORY", "demo")]
+CHAPTERS = STORY["chapters"]
 
 
 def ensure_fonts():
@@ -124,7 +153,7 @@ def background():
     card.alpha_composite(logo, (18, 14))
     img.paste(card, (PX, 92), card)
     draw.text((PX, 92 + card.height + 22), "Cairo Implant Academy", font=font("inter-bold", 34), fill=WHITE)
-    draw.text((PX, 92 + card.height + 66), "The dental system on a tablet", font=font("inter-medium", 22), fill=MUTED)
+    draw.text((PX, 92 + card.height + 66), STORY["subtitle"], font=font("inter-medium", 22), fill=MUTED)
     draw.text((PX, H - 62), "Sample data — not real patients", font=font("inter", 17), fill=(120, 134, 112))
     return img
 
@@ -159,18 +188,24 @@ def chapter_label(i):
 
 @lru_cache(maxsize=64)
 def caption_image(en, ar, top):
-    img = Image.new("RGBA", (PW, H - top - 130), (0, 0, 0, 0))
+    room = H - top - 140
+    img = Image.new("RGBA", (PW, room), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+    for scale in (1.0, 0.9, 0.82, 0.75):  # a long caption gets smaller letters so it never reaches the bar
+        f_en, f_ar = font("inter-semibold", round(34 * scale)), font("cairo", round(30 * scale))
+        en_lines = wrap(d, en, f_en, PW)
+        ar_lines = wrap(d, ar, f_ar, PW, direction="rtl", language="ar")
+        step_en, step_ar = round(44 * scale), round(50 * scale)
+        if len(en_lines) * step_en + 16 + len(ar_lines) * step_ar <= room:
+            break
     y = 0
-    f_en = font("inter-semibold", 34)
-    for line in wrap(d, en, f_en, PW):
+    for line in en_lines:
         d.text((0, y), line, font=f_en, fill=WHITE)
-        y += 44
+        y += step_en
     y += 16
-    f_ar = font("cairo", 30)
-    for line in wrap(d, ar, f_ar, PW, direction="rtl", language="ar"):
+    for line in ar_lines:
         d.text((PW, y), line, font=f_ar, fill=SOFT, anchor="ra", direction="rtl", language="ar")
-        y += 50
+        y += step_ar
     return img
 
 
@@ -285,7 +320,7 @@ def draw_touch(canvas, clip, tau):
 # ---------------------------------------------------------------- the timeline
 def build(rec):
     """[(kind, payload, duration, chapter index)]"""
-    items = [("card", "title", 4.0, None)]
+    items = [("card", "title", 3.5, None)]
     for i, (key, _, _) in enumerate(CHAPTERS):
         folder = os.path.join(rec, key)
         if not os.path.isdir(folder):
@@ -293,7 +328,7 @@ def build(rec):
         for seg in sorted(os.listdir(folder)):
             clip = Clip(os.path.join(folder, seg), i)
             items.append(("clip", clip, clip.duration, i))
-    items.append(("card", "end", 4.5, None))
+    items.append(("card", "end", 4.0, None))
     return items
 
 
@@ -305,13 +340,13 @@ def render(rec, out):
     cards = {
         "title": card([
             ("Cairo Implant Academy", "inter-bold", WHITE),
-            ("The dental system on a tablet: a demo case, from the first call to the implant", "inter-medium", SOFT),
-            ("النظام على التابلت: حالة تجريبية من أول مكالمة لحد الزرعة", "cairo", LIME),
+            (STORY["title"][0], "inter-medium", SOFT),
+            (STORY["title"][1], "cairo", LIME),
         ], "Sample data — not real patients"),
         "end": card([
             ("Cairo Implant Academy", "inter-bold", WHITE),
-            ("Reception · Dentists · Surgery · Academy · Owner — all by touch", "inter-medium", SOFT),
-            ("الاستقبال · الأطباء · العمليات · الأكاديمية · المدير — كله باللمس", "cairo", LIME),
+            (STORY["end"][0], "inter-medium", SOFT),
+            (STORY["end"][1], "cairo", LIME),
         ], "Runs on the clinic's own server: no cloud, works without internet"),
     }
     labels = {i: chapter_label(i) for i in range(len(CHAPTERS))}

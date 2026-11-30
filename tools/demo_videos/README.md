@@ -1,13 +1,18 @@
 # The tablet demo videos
 
-Short videos of the Cairo Implant Academy on a tablet: one demo case from the first phone call to the implant,
-with a finger showing every tap and captions in English and Arabic. They are made from the real system running on
-a throw-away sample copy, so they can be made again after each round of changes.
+Videos of the Cairo Implant Academy on a tablet, with a finger showing every tap and captions in English and Arabic.
+They are made from the real system running on a throw-away sample copy, so they can be made again after each round
+of changes. There are two (1920×1080, 30 frames a second, each under 5 minutes):
 
-What comes out (1920×1080, 30 frames a second, under 5 minutes):
-- `full.mp4`: a title, the 8 parts, an end card (about 4 minutes);
-- one short video per part: `1-login`, `2-booking`, `3-reception`, `4-exam`, `5-surgery`, `6-checkout`,
-  `7-academy`, `8-owner` (10 to 60 seconds each).
+1. **The demo case** (`scenes.js`, about 4 minutes): one patient from the first phone call to the implant. Parts:
+   `1-login`, `2-booking`, `3-reception`, `4-exam`, `5-surgery`, `6-checkout`, `7-academy`, `8-owner`.
+2. **Finders and filters** (`finders.js`, about 5 minutes): every finder and every filter, as the head of CIA.
+   Parts: `1-tabs`, `2-quick` (ready searches, status chips), `3-filters` (the six parts of the implant finder),
+   `4-stats` (the numbers, by procedure, the prostheses, grouping by one key then a second), `5-send` (save a
+   search, Excel, send the patients to the reception, and the secretary's *Calls today*), `6-plans` (the two plan
+   finders), `7-restorative`, `8-complications`.
+
+Each comes out as `full.mp4` (a title, the 8 parts, an end card) and one short video per part.
 
 ## What is needed
 - The project's `.venv` (as for the trial).
@@ -33,6 +38,13 @@ node tools/demo_videos/scenes.js $VIDEO_WORK/rec
 ```bash
 python3 tools/demo_videos/compose.py $VIDEO_WORK/rec $VIDEO_WORK/out
 ```
+The finders video, on the same copy after `scenes.js` (its searches then find the demo patient's two implants):
+```bash
+node tools/demo_videos/finders.js $VIDEO_WORK/recf
+```
+```bash
+STORY=finders python3 tools/demo_videos/compose.py $VIDEO_WORK/recf $VIDEO_WORK/outf
+```
 
 - `reset.sh` makes a fresh sample copy (the sample data, a strong password for every login so no warning
   banner shows, the hints off). Stop the server before running it again.
@@ -42,10 +54,12 @@ python3 tools/demo_videos/compose.py $VIDEO_WORK/rec $VIDEO_WORK/out
   tap and cuts the short videos (about 4 minutes). `PREVIEW="6,40,95"` writes those moments as pictures instead.
 
 ## Changing the story
-- The steps and the captions are in `scenes.js` (each caption is `await s.caption("English", "عربي")` and stays
-  at least 4 seconds). `s.tap(...)`, `s.type(...)`, `s.choose(...)` and `s.bring(...)` show the finger;
-  `nav: true` on a tap that opens another page.
-- The chapter names (English and Arabic), the title and the end cards are in `compose.py` (`CHAPTERS`, `cards`).
+- The steps and the captions are in `scenes.js` and `finders.js` (each caption is
+  `await s.caption("English", "عربي")` and stays at least 4 seconds, longer for a long one; `await s.read()` keeps the
+  screen still until the caption on it has been read). `s.tap(...)`, `s.type(...)`, `s.choose(...)`, `s.pick(...)`
+  (several lines of a list) and `s.bring(...)` show the finger; `nav: true` on a tap that opens another page.
+- The chapter names (English and Arabic), the title and the end cards are in `compose.py` (`STORIES`); a long
+  caption gets smaller letters by itself.
 - A page that changed its buttons or words may stop a part: the error names the button it waited for.
 
 ## Limits
