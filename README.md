@@ -1158,6 +1158,8 @@ to change, backups on a rented server), see **[docs/sharing-and-online.md](docs/
   - Page hints are in `apps/core/hints.py`, keyed by the page's address name, with a text per role where needed.
     The bottom bar of each role is in `apps/core/navigation.py`.
 - Check every page as every login (sample data or a test copy): `DJANGO_DEBUG=1 python manage.py check_pages`.
+- The tablet demo videos (a demo case at the Academy, with captions in English and Arabic) are made from the real
+  system on a throw-away sample copy: `tools/demo_videos/README.md`.
 - Run the tests: `DJANGO_DEBUG=1 python manage.py test apps` (as GitHub does on every push; test files import with
   `apps.…`, not relative imports), or list the modules:
   ```bash
