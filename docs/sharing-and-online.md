@@ -9,10 +9,12 @@ and for that person's Claude. Read it before changing anything on the server.
 - The repository: https://github.com/omarmmahfouz/full-dental-software. It is **public**: anyone can read and clone
   it. Nothing private is in it. Patients, uploads, backups, `.env` and `*.sqlite3` are never committed (`.gitignore`).
 - All the work is on the branch **`claude/cairo-implant-academy-system-jqrd1f`** (GitHub's default branch).
-- To **push** changes, the owner adds you on GitHub: the repository → *Settings* → *Collaborators* → *Add people*.
-  Then work on a branch of your own (e.g. `online-setup`) and open a pull request, so two Claudes never push to the
-  same branch at the same time.
-- With Claude Code, open the repository and let it read `CLAUDE.md` first: how the owner works, the code map, the
+- **Work in your own copy, never in this repository.** The owner does not add helpers to it. On GitHub press
+  *Fork* (a public copy under your account), or make a private copy with *Import repository*
+  (https://github.com/new/import, giving it the repository's address above). Your Claude works and pushes there only. The copy has the same
+  branch and the same `CLAUDE.md`: where it says to push to that branch, it means the branch of your copy. A change
+  comes back here only if the owner asks for it (a pull request from your copy, which the owner accepts or not).
+- With Claude Code, open your copy and let it read `CLAUDE.md` first: how the owner works, the code map, the
   tests and the checks to run before pushing. Then point it at this page.
 - Never send, upload or commit `.env`, the `data` folder, a database file or a backup ZIP. They hold patients'
   files and passwords.
